@@ -3,6 +3,7 @@ import { Cta } from "@/components/Chrome";
 import { Aurora } from "@/components/motion/Aurora";
 import { PlanPreview } from "@/components/PlanPreview";
 import { FUNDERS } from "@/lib/planner/funders";
+import { to } from "@/lib/paths";
 
 const DIFF = [
   { t: "It makes the decisions with you", d: "Guides and worksheets tell you what an evaluation plan contains. The Planner scores your readiness, ranks designs, sizes your sample and flags every gap, step by step." },
@@ -40,8 +41,8 @@ export default function Home() {
               section for your application.
             </p>
             <div className="acts">
-              <Link className="btn pri" href="/readiness">Take the free Readiness Check</Link>
-              <Link className="btn" href="/request-access">Request access</Link>
+              <Link className="btn pri" href={to("/readiness")}>Take the free Readiness Check</Link>
+              <Link className="btn" href={to("/request-access")}>Request access</Link>
             </div>
             <p className="note" style={{ marginTop: 16 }}>For community colleges, nonprofits, schools and workforce programs.</p>
           </div>
@@ -74,7 +75,7 @@ export default function Home() {
               <li key={t} className="card"><b>{t}</b><span>{d}</span></li>
             ))}
           </ol>
-          <div className="acts"><Link className="btn" href="/how-it-works">See how it works</Link></div>
+          <div className="acts"><Link className="btn" href={to("/how-it-works")}>See how it works</Link></div>
         </div>
       </section>
 

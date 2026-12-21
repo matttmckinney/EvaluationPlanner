@@ -967,3 +967,4 @@ label.check input { min-height: 0; height: 18px; width: 18px; flex: none; paddin
 table.links td:nth-child(2) { width: 45%; }
 .home-h1 { font-size: clamp(38px, 4.6vw, 62px); }
 .side nav button { white-space: normal; }
+.preview-bar { background: var(--deep); color: #fff; text-align: center; font-size: 13px; padding: 6px 12px; }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { adminSetup, authMode, requestAccount, sendAdminCode, setPasswordWithLink, signIn, signOut } from "@/lib/auth";
+import { to } from "@/lib/paths";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 10;
@@ -31,7 +32,7 @@ export function RequestAccessForm() {
     return (
       <div className="card">
         <h3>That&apos;s the administrator email</h3>
-        <p>The admin account doesn&apos;t need to request access. <Link href="/sign-in">Sign in</Link> with this email instead. The first time, you&apos;ll set your admin password there.</p>
+        <p>The admin account doesn&apos;t need to request access. <Link href={to("/sign-in")}>Sign in</Link> with this email instead. The first time, you&apos;ll set your admin password there.</p>
       </div>
     );
   }
@@ -42,7 +43,7 @@ export function RequestAccessForm() {
         <h3 style={{ marginTop: 14 }}>Thanks, {done.name.split(" ")[0]}.</h3>
         <p>
           We review every request, usually within two business days. Once your account is approved, we&apos;ll let you
-          know at {done.email}, and you can <Link href="/sign-in">sign in</Link> with the password you just chose.
+          know at {done.email}, and you can <Link href={to("/sign-in")}>sign in</Link> with the password you just chose.
         </p>
       </div>
     );
@@ -123,7 +124,7 @@ export function SignInForm() {
             const problem = await adminSetup(setup.email, String(f.get("code") ?? ""), pw);
             setBusy(false);
             if (problem) return setMsg(problem);
-            router.push("/admin");
+            router.push(to("/admin"));
           }}
         >
           <div className="w"><label htmlFor="as-code">Code from the email</label><input id="as-code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></div>
@@ -160,7 +161,7 @@ export function SignInForm() {
             await signOut();
             return setMsg("This account is not active. Contact Head Start Solutions to restore access.");
           }
-          router.push(a.admin ? "/admin" : "/plans");
+          router.push(to(a.admin ? "/admin" : "/plans"));
         }}
       >
         <div className="w"><label htmlFor="si-email">Work email</label><input id="si-email" name="email" type="email" autoComplete="email" /></div>
@@ -182,7 +183,7 @@ export function SignInForm() {
           <p className="msg warn">{msg}</p>
         </div>
       </form>
-      <p className="note">First time here? <Link href="/request-access">Request access</Link>. You stay signed in on this device until you sign out.</p>
+      <p className="note">First time here? <Link href={to("/request-access")}>Request access</Link>. You stay signed in on this device until you sign out.</p>
     </div>
   );
 }
@@ -204,7 +205,7 @@ export function ResetPasswordForm() {
         if (pw !== String(f.get("password2") ?? "")) return setMsg("The two passwords don't match.");
         const problem = await setPasswordWithLink(token, pw);
         if (problem) return setMsg(problem);
-        router.push("/plans");
+        router.push(to("/plans"));
       }}
     >
       <div className="w"><label htmlFor="rp-pw">New password</label><input id="rp-pw" name="password" type="password" autoComplete="new-password" /></div>

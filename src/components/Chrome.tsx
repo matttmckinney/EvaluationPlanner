@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Aurora } from "@/components/motion/Aurora";
+import { to } from "@/lib/paths";
 
 export const PAGES = [
   { href: "/how-it-works", label: "How it works" },
@@ -19,40 +20,43 @@ export function Header() {
   const current = (href: string) =>
     path === href || path.endsWith(`${href === "/" ? "/index" : href}.html`) ? "page" : undefined;
   return (
+    <>
+    {process.env.NEXT_PUBLIC_PREVIEW === "1" && <div className="preview-bar">Test preview · accounts and plans are kept in this browser only</div>}
     <header className="top">
-      <Link href="/" className="brand" aria-label="Evaluation Planner by Head Start Solutions, home">
+      <Link href={to("/")} className="brand" aria-label="Evaluation Planner by Head Start Solutions, home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/hss-logo.png" alt="Head Start Solutions" width={120} height={40} />
         <span className="tag">Evaluation Planner</span>
       </Link>
       <nav className="menu" aria-label="Main">
         {PAGES.map((p) => (
-          <Link key={p.href} href={p.href} aria-current={current(p.href)}>
+          <Link key={p.href} href={to(p.href)} aria-current={current(p.href)}>
             {p.label}
           </Link>
         ))}
       </nav>
-      <Link className="member-link" href="/plans" aria-current={current("/plans")}>
+      <Link className="member-link" href={to("/plans")} aria-current={current("/plans")}>
         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z" /></svg>
         My plans
       </Link>
-      <Link className="btn pri sm cta-top" href="/request-access" aria-current={current("/request-access")}>
+      <Link className="btn pri sm cta-top" href={to("/request-access")} aria-current={current("/request-access")}>
         Request access
       </Link>
       <details className="mobile" ref={menu}>
         <summary aria-label="Menu">Menu</summary>
         <nav aria-label="Main, mobile">
-          <Link href="/" aria-current={current("/")}>Home</Link>
+          <Link href={to("/")} aria-current={current("/")}>Home</Link>
           {PAGES.map((p) => (
-            <Link key={p.href} href={p.href} aria-current={current(p.href)}>
+            <Link key={p.href} href={to(p.href)} aria-current={current(p.href)}>
               {p.label}
             </Link>
           ))}
-          <Link href="/plans" aria-current={current("/plans")}>My plans (members)</Link>
-          <Link href="/request-access" aria-current={current("/request-access")}>Request access</Link>
+          <Link href={to("/plans")} aria-current={current("/plans")}>My plans (members)</Link>
+          <Link href={to("/request-access")} aria-current={current("/request-access")}>Request access</Link>
         </nav>
       </details>
     </header>
+    </>
   );
 }
 
@@ -71,13 +75,13 @@ export function Footer() {
         </div>
         <div>
           <h4>The Planner</h4>
-          <Link href="/how-it-works">How it works</Link>
-          <Link href="/readiness">Free Readiness Check</Link>
+          <Link href={to("/how-it-works")}>How it works</Link>
+          <Link href={to("/readiness")}>Free Readiness Check</Link>
         </div>
         <div>
           <h4>Get started</h4>
-          <Link href="/request-access">Request access</Link>
-          <Link href="/sign-in">Member sign-in</Link>
+          <Link href={to("/request-access")}>Request access</Link>
+          <Link href={to("/sign-in")}>Member sign-in</Link>
         </div>
       </div>
     </footer>
@@ -92,8 +96,8 @@ export function Cta({ title, text }: { title: string; text: string }) {
         <h2>{title}</h2>
         <p className="lead">{text}</p>
         <div className="acts">
-          <Link className="btn pri" href="/request-access">Request access</Link>
-          <Link className="btn" href="/readiness">Take the free Readiness Check</Link>
+          <Link className="btn pri" href={to("/request-access")}>Request access</Link>
+          <Link className="btn" href={to("/readiness")}>Take the free Readiness Check</Link>
         </div>
       </div>
     </section>

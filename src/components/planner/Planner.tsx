@@ -8,6 +8,7 @@ import type { PlanData } from "@/lib/planner/types";
 import { getPlan, savePlan } from "@/lib/plans";
 import { MemberGate } from "./Gate";
 import * as S from "./steps";
+import { to } from "@/lib/paths";
 
 export const STEPS: { id: StepId; label: string; sub: string }[] = [
   { id: "setup", label: "Setup", sub: "Program and funder" },
@@ -98,7 +99,7 @@ export function Planner() {
         <div className="in gate card">
           <h1>Plan not found</h1>
           <p className="lead">{error}</p>
-          <div className="acts"><Link className="btn pri" href="/plans">Back to my plans</Link></div>
+          <div className="acts"><Link className="btn pri" href={to("/plans")}>Back to my plans</Link></div>
         </div>
       </section>
     );
@@ -113,7 +114,7 @@ export function Planner() {
       <div className="in portal">
         <aside className="side">
           <div className="org">
-            <Link href="/plans" className="note">← My plans</Link>
+            <Link href={to("/plans")} className="note">← My plans</Link>
             <input aria-label="Plan name" className="plan-name" value={name} onChange={(e) => { setName(e.target.value); persist({ name: e.target.value }); }} />
             <span className={`note save ${saved}`}>{saved === "saving" ? "Saving…" : saved === "error" ? "Not saved. Check your connection." : "All changes saved"}</span>
           </div>
@@ -132,7 +133,7 @@ export function Planner() {
               </button>
             ))}
           </nav>
-          <button type="button" className="linkish sm" onClick={async () => { await signOut(); window.location.href = "/"; }}>Sign out</button>
+          <button type="button" className="linkish sm" onClick={async () => { await signOut(); window.location.href = to("/"); }}>Sign out</button>
         </aside>
         <div ref={top} className="stepbody">
           <div className="mhead">

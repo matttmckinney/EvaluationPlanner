@@ -15,6 +15,7 @@ import {
   removeAccount,
   signOut,
 } from "@/lib/auth";
+import { to } from "@/lib/paths";
 
 const LABEL: Record<AccessStatus, string> = { pending: "Waiting", approved: "Active", paused: "Paused", declined: "Declined" };
 type Filter = "all" | AccessStatus;
@@ -56,7 +57,7 @@ export function Admin() {
         <div className="in gate card">
           <h1>Admins only</h1>
           <p className="lead">This dashboard is for Head Start Solutions staff. Sign in with an admin account to see it.</p>
-          <div className="acts"><Link className="btn pri" href="/sign-in">Sign in</Link></div>
+          <div className="acts"><Link className="btn pri" href={to("/sign-in")}>Sign in</Link></div>
         </div>
       </section>
     );
@@ -90,8 +91,8 @@ export function Admin() {
             <p className="note">Everyone who has requested access or holds an account. Approving lets the person sign in with the password they chose, from any computer.</p>
           </div>
           <div className="tools">
-            <Link className="btn sm" href="/plans">Open the Planner</Link>
-            <button className="sm" onClick={async () => { await signOut(); router.push("/"); }}>Sign out</button>
+            <Link className="btn sm" href={to("/plans")}>Open the Planner</Link>
+            <button className="sm" onClick={async () => { await signOut(); router.push(to("/")); }}>Sign out</button>
           </div>
         </div>
 

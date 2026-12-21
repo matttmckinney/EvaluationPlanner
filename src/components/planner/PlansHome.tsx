@@ -8,6 +8,7 @@ import { examplePlan } from "@/lib/planner/defaults";
 import { funderById } from "@/lib/planner/funders";
 import { createPlan, listPlans, type PlanInfo, removePlan } from "@/lib/plans";
 import { MemberGate } from "./Gate";
+import { to } from "@/lib/paths";
 
 /** A member's plans: open one, start one, or load the worked example. */
 export function PlansHome() {
@@ -29,7 +30,7 @@ export function PlansHome() {
   if (me === undefined) return null;
   if (!me || me.status !== "approved") return <MemberGate />;
 
-  const open = (id: string) => router.push(`/plan?id=${encodeURIComponent(id)}`);
+  const open = (id: string) => router.push(to(`/plan?id=${encodeURIComponent(id)}`));
   return (
     <section className="band tight">
       <div className="in">
@@ -40,8 +41,8 @@ export function PlansHome() {
             <p className="note">Everyone approved under {me.org || "your organization"} shares these plans. Changes save as you type.</p>
           </div>
           <div className="tools">
-            {me.admin && <Link className="btn sm" href="/admin">Admin</Link>}
-            <button type="button" className="sm" onClick={async () => { await signOut(); router.push("/"); }}>Sign out</button>
+            {me.admin && <Link className="btn sm" href={to("/admin")}>Admin</Link>}
+            <button type="button" className="sm" onClick={async () => { await signOut(); router.push(to("/")); }}>Sign out</button>
           </div>
         </div>
         <form

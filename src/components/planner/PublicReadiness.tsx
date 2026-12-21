@@ -6,7 +6,9 @@ import { readinessMemo } from "@/lib/planner/export";
 import { scoreReadiness } from "@/lib/planner/readiness";
 import type { CriterionId, Rating } from "@/lib/planner/types";
 import { Download } from "./Bits";
+import { PREVIEW } from "./Gate";
 import { ReadinessForm, ReadinessResult } from "./ReadinessForm";
+import { to } from "@/lib/paths";
 
 const EMPTY = { outcomes: 0, logic: 0, stable: 0, data: 0, use: 0, resources: 0 } as Record<CriterionId, Rating>;
 const EMPTY_EV = { outcomes: "", logic: "", stable: "", data: "", use: "", resources: "" } as Record<CriterionId, string>;
@@ -34,9 +36,11 @@ export function PublicReadiness() {
             <p>Save the memo, or ask Head Start Solutions to look at your result. Members build the full plan from here.</p>
             <div className="acts" style={{ marginTop: 14 }}>
               <Download name="readiness-memo.txt" text={() => readinessMemo(ratings, evidence, program)} label="Download the memo" />
-              <Link className="btn pri" href="/request-access">Build the full plan</Link>
+              <Link className="btn pri" href={to("/request-access")}>Build the full plan</Link>
             </div>
-            {sent ? (
+            {PREVIEW ? (
+              <p className="note" style={{ marginTop: 14 }}>On the live site, visitors can also send their result to Head Start Solutions for a free review.</p>
+            ) : sent ? (
               <p className="msg ok" style={{ marginTop: 14 }}>Thanks. Head Start Solutions will be in touch within two business days.</p>
             ) : (
               <form

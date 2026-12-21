@@ -114,3 +114,15 @@ export function currentAccount(): Account | undefined {
   }
   return a;
 }
+
+/** Test preview only (NEXT_PUBLIC_PREVIEW=1): enter as a demo member or demo admin, no password. */
+export function previewEnter(role: "member" | "admin") {
+  const now = new Date().toISOString();
+  const email = role === "admin" ? "admin@demo.test" : "member@demo.test";
+  const acct: Account =
+    role === "admin"
+      ? { email, name: "Demo Admin", org: "Head Start Solutions", title: "Administrator", programs: "", note: "", status: "approved", plan: "Partner", admin: true, requestedAt: now, decidedAt: now }
+      : { email, name: "Demo Member", org: "Demo College", title: "Grants director", programs: "SCC application", note: "", status: "approved", plan: "Member", requestedAt: now, decidedAt: now };
+  write([...read().filter((a) => a.email !== email), acct]);
+  localStorage.setItem(SESSION, email);
+}

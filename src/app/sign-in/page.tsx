@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/Chrome";
 import { PreviewNote, SignInForm } from "@/components/access/AccessForms";
+import { to } from "@/lib/paths";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -14,7 +15,7 @@ export default function SignInPage() {
           <div><SignInForm /></div>
           <div>
             <h3>New here?</h3>
-            <p className="note">Access is by approval. <Link href="/request-access">Request access</Link>, or try the <Link href="/readiness">free Readiness Check</Link> first.</p>
+            <p className="note">Access is by approval. <Link href={to("/request-access")}>Request access</Link>, or try the <Link href={to("/readiness")}>free Readiness Check</Link> first.</p>
             <PreviewNote />
           </div>
         </div>
