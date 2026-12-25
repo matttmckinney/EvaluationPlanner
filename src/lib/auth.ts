@@ -5,6 +5,7 @@
 // test mode in ./access.
 import * as local from "./access";
 import type { Account, AccessStatus, Plan } from "./access";
+import type { OrgMatch } from "./orgs";
 
 export type { Account, AccessStatus, Plan };
 
@@ -97,13 +98,21 @@ export async function listAccounts(): Promise<Account[]> {
   return r.data.accounts ?? [];
 }
 
-export async function decide(email: string, status: AccessStatus, plan?: Plan): Promise<string | null> {
+export interface Decision {
+  problem?: string;
+  /** Existing organizations the person may belong to: ask the admin, then decide again with the choice. */
+  orgs?: OrgMatch[];
+}
+
+/** Admin: approve, deny or pause. A first approval may need to know which organization the person belongs to. */
+export async function decide(email: string, status: AccessStatus, plan?: Plan, choice?: { join: string } | { create: true }): Promise<Decision> {
   if ((await authMode()) === "local") {
     local.decide(email, status, plan);
-    return null;
+    return {};
   }
-  const r = await call("decide", { email, status, plan });
-  return r.ok ? null : r.data.error ?? "That didn't save.";
+  const r = await call("decide", { email, status, plan, ...choice });
+  if (r.data.error === "choose_org") return { orgs: r.data.orgs ?? [] };
+  return r.ok ? {} : { problem: r.data.error ?? "That didn't save." };
 }
 
 export async function removeAccount(email: string): Promise<string | null> {
