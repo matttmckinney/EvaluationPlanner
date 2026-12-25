@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { normalizePlan } from "@/lib/planner/defaults";
 import { ensureSchema, sql } from "@/lib/server/db";
-import { type AccountRow, currentAccount, sameOrigin } from "@/lib/server/session";
+import { currentAccount, sameOrigin } from "@/lib/server/session";
 
 // An organization's evaluation plans, stored in the project's Vercel Postgres database.
-// Everyone approved under the same organization name shares them.
+// Everyone approved into the same organization shares them.
 //   GET  /api/plans/list          every plan (no data)
 //   GET  /api/plans/get?id=       one plan with its data
 //   POST /api/plans/create        { name, data? }
@@ -15,7 +15,6 @@ import { type AccountRow, currentAccount, sameOrigin } from "@/lib/server/sessio
 const MAX_JSON = 1_000_000;
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const str = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
-const orgKey = (a: AccountRow) => a.org.trim().toLowerCase() || `user:${a.email}`;
 
 async function member() {
   if (!sql) return { error: json({ error: "not_configured" }, 503) };
@@ -25,8 +24,8 @@ async function member() {
     return { error: json({ error: "database_unavailable" }, 503) };
   }
   const me = await currentAccount();
-  if (!me || me.status !== "approved") return { error: json({ error: "Please sign in again." }, 401) };
-  return { me };
+  if (!me || me.status !== "approved" || !me.org_key) return { error: json({ error: "Please sign in again." }, 401) };
+  return { me, org: me.org_key };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -51,7 +50,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ action: 
   const { action } = await params;
   const m = await member();
   if (m.error) return m.error;
-  const org = orgKey(m.me);
+  const { org } = m;
   if (action === "list") {
     const rows = await sql!`select id, name, data, updated_at, updated_by from plans where org_key = ${org} order by updated_at desc`;
     return json({ plans: rows.map((r) => row(r, false)) });
@@ -70,7 +69,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
   const m = await member();
   if (m.error) return m.error;
-  const org = orgKey(m.me);
+  const { org } = m;
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const id = str(body.id, 60);
   const data = body.data === undefined ? undefined : JSON.stringify(normalizePlan(body.data));

@@ -65,7 +65,7 @@ export function ensureSchema(): Promise<void> {
         expires_at timestamptz not null
       )`;
       // Each organization's evaluation plans. The whole plan is one JSON document, shared
-      // by every approved account with the same organization name (org_key = lower(org)).
+      // by every approved account in the same organization (org_key).
       await db`create table if not exists plans (
         id text primary key,
         org_key text not null,
@@ -93,6 +93,21 @@ export function ensureSchema(): Promise<void> {
         email text not null references accounts(email) on delete cascade,
         expires_at timestamptz not null
       )`;
+      // Which organization each account belongs to. New organizations get a random key when they
+      // are approved; accounts approved before keys existed keep the one made from their name.
+      await db`create table if not exists organizations (
+        org_key text primary key,
+        name text not null default '',
+        created_at timestamptz not null default now()
+      )`;
+      await db`alter table accounts add column if not exists org_key text`;
+      await db`create index if not exists accounts_org on accounts (org_key)`;
+      await db`update accounts set org_key = coalesce(nullif(lower(trim(org)), ''), 'user:' || email)
+        where org_key is null and status in ('approved', 'paused')`;
+      await db`insert into organizations (org_key, name)
+        select org_key, min(trim(org)) from accounts where org_key is not null group by org_key
+        on conflict (org_key) do nothing`;
+      await db`insert into organizations (org_key, name) select distinct org_key, org_key from plans on conflict (org_key) do nothing`;
     })().catch((e) => {
       ready = null;
       throw e;

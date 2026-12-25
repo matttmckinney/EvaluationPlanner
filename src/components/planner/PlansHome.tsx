@@ -38,7 +38,7 @@ export function PlansHome() {
           <div>
             <span className="chip"><i />{me.org || "Your organization"}</span>
             <h1 className="steptitle">Evaluation plans</h1>
-            <p className="note">Everyone approved under {me.org || "your organization"} shares these plans. Changes save as you type.</p>
+            <p className="note">Everyone we approve into {me.org || "your organization"} shares these plans. Changes save as you type.</p>
           </div>
           <div className="tools">
             {me.admin && <Link className="btn sm" href={to("/admin")}>Admin</Link>}
